@@ -1,0 +1,16 @@
+﻿stock_id,source,unit,code,name,copy,left,top,placed_width,placed_height,turned_90
+S01,fresh,mm,A,Top & base,1,5,5,1180,398,no
+S01,fresh,mm,A,Top & base,2,5,406,1180,398,no
+S01,fresh,mm,E,Rail,1,5,807,1130,76,no
+S01,fresh,mm,E,Rail,2,5,886,1130,76,no
+S01,fresh,mm,B,Side,1,1188,5,710,398,no
+S01,fresh,mm,B,Side,2,1188,406,710,398,no
+S01,fresh,mm,C,Divider,1,1188,807,674,365,no
+S01,fresh,mm,C,Divider,2,1901,406,365,674,yes
+S01,fresh,mm,F,Cleat,1,1901,1083,355,88,no
+S01,fresh,mm,F,Cleat,2,1901,5,355,88,no
+S01,fresh,mm,F,Cleat,3,1901,96,355,88,no
+S01,fresh,mm,F,Cleat,4,1901,187,355,88,no
+S01,fresh,mm,F,Cleat,5,1901,278,355,88,no
+S02,fresh,mm,D,Shelf,1,5,5,540,290,no
+S02,fresh,mm,D,Shelf,2,5,298,540,290,no

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Step through a sheet layout. Compare two worked plywood examples or check a local split sequence against part placements. Open source and offline.">
+<title>Kerf Replay · Rectangular sheet inspector</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="6" fill="#173e42"/><path d="M8 8H28V14H8ZM8 17H19V28H8Z" fill="#f6eed5"/><path d="M22 17H28V28H22Z" fill="#ffa454"/></svg>Kerf Replay</div>
+    <div class="actions"><button class="link" id="language" lang="zh">中文</button><button id="import" class="primary"><svg viewBox="0 0 20 20" height="18" width="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 15v2h16v-2M10 13V2m-5 5 5-5 5 5"/></svg><span data-t="open">Open files</span></button></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div><p class="eyebrow" id="type">Worked example</p><h1 id="name"></h1></div>
+    <div class="toggle" id="examples" role="group">
+      <button data-case="stock" data-t="stock">New sheets only</button>
+      <button data-case="offcut" data-t="offcut">With an offcut</button>
+    </div>
+  </section>
+  <div class="stats" id="stats"></div>
+  <div class="layout">
+    <section class="stage">
+      <div class="stagehead">
+        <select id="sheet" aria-label="Sheet"></select>
+        <span id="stock"></span>
+      </div>
+      <div id="drawing"></div>
+      <div class="key"><span class="done" data-t="done">Parts</span><span class="next" data-t="next">Next split</span><span class="spare" data-t="spare">Unallocated</span></div>
+      <div class="controls">
+        <div class="buttons">
+          <button id="prev" aria-label="Previous step"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M14 4l-6 6 6 6"/></svg></button>
+          <button id="play" class="primary"></button>
+          <button id="forward" aria-label="Next step"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M6 4l6 6-6 6"/></svg></button>
+        </div>
+        <input id="progress" type="range" value="0" min="0" max="1" step="1" aria-label="Step">
+        <button id="end" data-t="final">Finish</button>
+      </div>
+    </section>
+    <aside>
+      <div class="note"><div class="labelrow"><span class="eyebrow" data-t="step">Split</span><span id="step"></span></div>
+        <h2 id="instruction"></h2><div id="detail"></div>
+      </div>
+      <div class="pieces">
+         <div class="labelrow"><h3 data-t="parts">Finished parts</h3><span id="qty"></span></div>
+         <div id="list"></div>
+      </div>
+    </aside>
+  </div>
+  <div id="alert" role="status" aria-live="polite"></div>
+  <div class="explain">
+    <div><h3 data-t="read">How to read the sheet</h3><p data-t="readDetail"></p></div>
+    <div><h3 id="lesson"></h3><p id="lessonDetail"></p></div>
+  </div>
+  <details>
+    <summary data-t="details">Files, assumptions and checks</summary>
+    <p data-t="how"></p>
+    <p data-t="checking"></p>
+    <p data-t="caution"></p>
+    <button id="sample" data-t="sample">Save example files</button>
+    <div id="save"></div>
+  </details>
+  <footer><span data-t="offline"></span> <span>Kerf Replay 1.0</span></footer>
+  <noscript>Enable JavaScript to view the example locally.</noscript>
+</main>
+<dialog id="modal">
+  <div class="labelrow"><h2 data-t="open">Open files</h2><button id="close" aria-label="Close">×</button></div>
+  <p data-t="how"></p><p class="filenames">summary.json<br>sequence.csv<br>placement.csv</p>
+  <p data-t="privacy"></p>
+  <button id="browse" class="primary" data-t="pick">Choose three files</button>
+  <input type="file" multiple id="files" hidden accept=".csv,.json">
+  <p id="error" role="alert"></p>
+</dialog>
+<script src="trace.js"></script>
+<script src="examples.js"></script>
+<script src="replay.js"></script>
+</body>
+</html>

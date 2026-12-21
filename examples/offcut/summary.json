@@ -1,0 +1,34 @@
+{
+  "name": "Entryway console",
+  "stock": "Birch plywood · 18 mm",
+  "unit": "mm",
+  "currency": "USD",
+  "pricePerNewSheet": "72.00",
+  "unitsToBuy": 1,
+  "remnantsUsed": 1,
+  "parts": 15,
+  "cuts": 27,
+  "newMaterialCost": "72.00",
+  "partYieldPercent": 83.888,
+  "withoutRemnants": 2,
+  "sheets": [
+    {
+      "id": "S01",
+      "stock": "sheet",
+      "source": "Birch plywood · 18 mm",
+      "width": "2440",
+      "height": "1220",
+      "parts": 12,
+      "cuts": 21
+    },
+    {
+      "id": "S02",
+      "stock": "remnant",
+      "source": "Rack A",
+      "width": "540",
+      "height": "310",
+      "parts": 3,
+      "cuts": 6
+    }
+  ]
+}
