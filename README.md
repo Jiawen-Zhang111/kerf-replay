@@ -50,11 +50,15 @@ With Node.js 22 or newer, run `node check.cjs`. This replays every frame in both
 
 Run `node embed.cjs` after changing example files. To package the app into a new local file, run `node embed.cjs Kerf-Replay.html`. The output path must be unused. No dependencies, build tools or network access are required.
 
+A failed import leaves the previous project intact. The dialog shows the error and a banner above the drawing identifies the retained layout. Changing the sheet, step or language keeps that warning in place. A successful import or an explicit choice of example clears it.
+
 ## 中文
 
 [比较九组余料高度](https://jiawen-zhang111.github.io/kerf-replay/fit.html)，观察修边、锯缝和材料预算之间的关系。每组都有可供逐步回放的原始数据。
 
 点击右上角的「中文」切换界面。切到 S02，对比加入余料前后的零件分布。也可以同时选择一套排版导出的三个文件，在本机逐步核对每次切分、锯缝和零件位置。这个工具只检查矩形切分关系，不生成加工指令。
+
+导入失败时，弹窗会说明原因，原图上方的提示会保留到下一次成功导入或主动选择样例。切换板材、步数或语言不会消除提示。
 
 ## License
 

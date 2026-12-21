@@ -18,6 +18,7 @@ const dict={
  lesson:['One offcut, three cleats','一块余料，三根垫条'],
  proof:['Both layouts use the same 15 parts, a 5 mm trim and a 3 mm kerf. The 540 × 310 mm offcut takes three cleats. That leaves room on the first sheet for both shelves and brings new 2440 × 1220 mm sheets down from two to one in these examples. Switch to S02 to see what changed.','两套方案均使用 15 件零件、5 毫米留边和 3 毫米锯缝。540 × 310 毫米余料可以容纳三根垫条，让两块层板都能放在首张新板上，需要的 2440 × 1220 毫米新板就从两张减少到一张。切换到 S02 查看差异。'],
  verified:['Geometry checked','几何核验通过'],local:['The loaded sequence reproduces the recorded placements. All project counts below the title refer to the full layout. The timeline and part list refer to the selected sheet.','载入的步骤可复现所记录的排版。标题下方统计整套方案，进度条和零件清单只显示当前板材。'],
+ kept:['Import failed. You are viewing the previous layout.','导入失败。图纸和统计仍是上一次的排版。'],
  failed:['Choose exactly the three named files, each under 1 MiB.','请选择上述三个文件，每个文件应小于 1 MiB。'],
  top:['Top & base','顶底板'],side:['Side','侧板'],divider:['Divider','隔板'],shelf:['Shelf','层板'],rail:['Rail','横档'],cleat:['Cleat','垫条']
 };
@@ -35,7 +36,15 @@ function lng(){
  for(const [id,k] of Object.entries({prev:'back',forward:'fwd',close:'close',progress:'step',sheet:'sheet'}))$(id).setAttribute('aria-label',t(k));
  setup()
 }
+// Keep the warning tied to the displayed data across sheet, step and language changes.
+let attempt=0;
+function rejected(why){
+ $('error').textContent=t('kept')+' '+why;
+ $('kept').textContent=t('kept');$('kept').hidden=false;
+ $('alert').textContent=''
+}
 function setup(){
+ if(!$('kept').hidden)$('kept').textContent=t('kept');
  for(const b of document.querySelectorAll('[data-case]'))b.setAttribute('aria-pressed',which===b.dataset.case);
  $('type').textContent=t(which?'example':'project');
  $('name').textContent=zh&&which?'玄关柜':data.name;
@@ -162,24 +171,29 @@ $('play').onclick=()=>{
 $('sheet').onchange=e=>{index=+e.target.value;seek(current().ops.length)};
 $('language').onclick=()=>{zh=!zh;lng()};
 for(const b of document.querySelectorAll('[data-case]'))b.onclick=()=>{
- stop();which=b.dataset.case;data=Replay.load(...examples[which]);index=Math.min(index,data.sheets.length-1);n=current().ops.length;setup()
+ stop();attempt++;$('kept').hidden=true;which=b.dataset.case;data=Replay.load(...examples[which]);index=Math.min(index,data.sheets.length-1);n=current().ops.length;setup()
 };
 $('import').onclick=()=>{stop();render();$('error').textContent='';$('modal').showModal()};
 $('close').onclick=()=>$('modal').close();
+$('modal').addEventListener('close',()=>{attempt++;$('browse').disabled=false});
 $('browse').onclick=()=>{$('files').value='';$('files').click()};
 const names=['summary.json','sequence.csv','placement.csv'];
 $('files').onchange=async e=>{
  const files=[...e.target.files];
+ if(!files.length||!$('modal').open)return;
+ const id=++attempt;
  const rows=names.map(name=>files.find(f=>f.name===name));
- if(files.length!==3||!rows.every(x=>x&&x.size<1048576)){$('error').textContent=t('failed');return}
+ if(files.length!==3||!rows.every(x=>x&&x.size<1048576)){rejected(t('failed'));return}
  $('browse').disabled=true;
  try{
    const next=Replay.load(...await Promise.all(rows.map(f=>f.text())));
-   if(!$('modal').open)return;
+   if(id!==attempt||!$('modal').open)return;
+   $('kept').hidden=true;
    data=next;index=0;n=current().ops.length;which='';setup();
    $('modal').close();$('alert').textContent=t('verified')
- }catch(err){$('error').textContent=(zh?'未载入，保留原图。':'Previous drawing kept. ')+String(err.message).slice(0,160)}
- finally{$('browse').disabled=false}
+ }catch(err){
+   if(id===attempt&&$('modal').open)rejected(String(err.message).slice(0,160))
+ }finally{if(id===attempt)$('browse').disabled=false}
 };
 $('sample').onclick=()=>{
  const source=examples[which||'offcut'];
