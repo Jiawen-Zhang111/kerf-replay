@@ -86,6 +86,9 @@ input{margin:0;display:block;width:100%;accent-color:#175858;cursor:pointer;min-
 #quick small{opacity:.88;font:inherit}
 #quick button[aria-pressed=true],button.dark{color:#fff;background:var(--teal);border-color:var(--teal)}
 button.dark:enabled:hover{background:#255859}
+#delta{margin-top:11px;display:flex;align-items:center;gap:11px;font-size:13px;line-height:1.35;background:#e6f3e8;color:#225148;border-radius:10px;padding:11px 13px;min-height:58px}
+#delta.alert{background:#fff0df;color:#713614}
+#swing{font:600 18px/1.22 var(--mono);white-space:nowrap}
 #result{border-top:1px solid var(--pale);margin-top:21px;padding-top:20px}
 #reason{margin-top:9px;font-size:15px;min-height:4.5em}
 .nums{display:grid;grid-template-columns:1.15fr 1.2fr .7fr;gap:8px;margin-top:14px}
@@ -142,6 +145,7 @@ footer{color:var(--weak);letter-spacing:.02em;text-transform:none;border-top:1px
 <div><span id="price"></span><b id="cost"></b></div>
 <div><span id="split"></span><b id="cuts"></b></div>
 </div>
+<p id="delta"><b id="swing"></b><span id="why"></span></p>
 </div>
 </div>
 </section>
@@ -200,8 +204,11 @@ function draft(r){
  s+=txt(207,85,'355 × 88 mm','strong ink');
  s+=txt(473,83,t('Usable ','可用 ')+usable+' mm','');
  s+=line(25,158,565,158,'#84a7a1','stroke-dasharray="3 5"');
- s+=txt(24,189,t('Usable height minus 88 mm','可用高度减去 88 mm'),'','start');
- s+=txt(564,189,(q>0?'+':'')+q+' mm','strong amber','end');
+ const outcome=q<0?t('Too short','高度不足'):q===0?t('No height cut','无需切高度'):q<3?t('Needs 3 mm','需 3 mm'):t('3 mm fits','可容纳 3 mm');
+ const focus=dx+unit*(q<0?q/2:Math.min(q,3)/2);
+ s+=txt(24,185,`${usable} − 88 = ${q<0?'−':''}${Math.abs(q)} mm`,'strong','start');
+ s+=txt(564,185,outcome,'strong amber','end');
+ s+=`<path id="pointer" d="M${focus} 192v11m-6 -6 6 7 6 -7" stroke="#ffb469" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
  s+=rect(28,211,dx-28,49,'#bcdfbf');
  if(q>=0)s+=rect(dx,211,q*unit,49,'#47837a');
  s+=rect(end,211,5*unit,49,'url(#hatch)','stroke="#9dbcb7"');
@@ -225,11 +232,12 @@ function map(r,number) {
  const badge=t(rem?'Offcut':'New sheet',rem?'余料':'新板');
  const label=t(`${badge} · ${parts.length} ${parts.length===1?'part':'parts'}`,`${badge} · ${parts.length} 件`);
  put('s'+number,label);
- dest.setAttribute('aria-label',`S0${number} · ${label} · ${w} × ${h} mm`);
+ const shelfCount=parts.filter(p=>p[1]==='D').length;
+ dest.setAttribute('aria-label',`S0${number} · ${label} · ${w} × ${h} mm`+(shelfCount?t(` · ${shelfCount} shelves D`,` · ${shelfCount} 块层板 D`):''));
  let code=rect(3,3,w-6,h-6,'#d5dfd5','stroke="#688b7d" stroke-width="6"');
  for (const [,row,x,y,a,b] of parts) {
    code+=rect(x,y,a,b,row==='F'?'#ffab60':row==='D'?'#a5cbb1':'#32615e','stroke="#f8f8f1" stroke-width="4"');
-   if(row==='D')code+=`<text x="${x+a/2}" y="${y+b/2+52}" font-size="150" fill="#183e43" text-anchor="middle" font-family="monospace">D</text>`;
+   if(row==='D')code+=rect(x+8,y+8,a-16,b-16,'none','stroke="#184b43" stroke-width="11" stroke-dasharray="34 14"')+`<text x="${x+a/2}" y="${y+b/2+52}" font-size="150" fill="#183e43" text-anchor="middle" font-family="monospace">D</text>`;
  }
  if(rem)code+=`<text x="1220" y="698" text-anchor="middle" font-family="monospace" font-size="150" fill="#41665c">540 × ${r.h} mm</text>`;
  dest.innerHTML=code;
@@ -248,6 +256,11 @@ function draw() {
  q<3?[t('Too little room for a full kerf','余量放不下完整锯缝'),t(`The extra ${q} mm calls for a height cut. A full 3 mm kerf would run ${3-q} mm into the trim, so this layout uses a second sheet.`,`多出的 ${q} 毫米需要切掉。完整锯缝宽 3 毫米，会超出可用区域 ${3-q} 毫米。按这条规则，排版要用第二张新板。`)]:
  [t('The whole kerf fits','锯缝能完整放下'),t(`Of the extra ${q} mm, the blade allowance takes 3 mm and leaves ${q-3} mm. The offcut now supplies one cleat.`,`多出的 ${q} 毫米可以容纳 3 毫米锯缝，切分后余下 ${q-3} 毫米。这块余料能提供一根垫条。`)];
  put('verdict',a);put('reason',b);put('cost','$'+cost);put('cuts',cuts);put('sheets',n);
+ const ref=observations.find(r=>r.h===98);
+ const extra=cost-ref.cost;
+ $('delta').classList.toggle('alert',n>ref.n);
+ put('swing',(extra>0?'+':'')+'$'+extra);
+ put('why',h===98?t('Reference layout · 98 mm. One new sheet and the offcut.','以 98 毫米为基准。使用一张新板和余料。'):n===ref.n?t('Same stock cost as at 98 mm. The offcut holds one cleat.','新板费用与 98 毫米时相同。余料能放下一根垫条。'):t('This layout uses one extra sheet compared with 98 mm. Both shelves D move to S02.','这套排版比 98 毫米时多用一张新板。两块层板 D 移到了 S02。'));
  put('record',t('Recorded layout','排版记录')+'  /  '+h+' mm');
  put('changes',n===1?t('One cleat moves to the offcut','一根垫条移到余料上'):t('Two shelves move to sheet two','两块层板移到第二张新板'));
  put('explain',n===1?t('The two shelves marked D fit on S01 alongside four orange cleats. S02 is the existing offcut with the remaining cleat. Both drawings use the same scale.','S01 放得下两块标有 D 的层板和四根橙色垫条。S02 是现有余料，放着另一根垫条。两图比例一致。'):t('All five orange cleats fit on S01. The planner moves both shelves marked D to S02, a second new sheet. Compare the layout at 98 mm.','五根橙色垫条都放在 S01。排版把两块标有 D 的层板移到第二张新板 S02 上。试试切换到 98 毫米对照查看。'));
