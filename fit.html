@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--
+MIT License
+
+Copyright (c) 2026 Jiawen-Zhang111
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="An interactive check of nine recorded plywood layouts. Compare the full-kerf rule, a one-millimetre change and two different estimates. Includes free replay data in CSV and JSON.">
+<link rel="icon" href="data:,">
+<title>One millimetre, one extra sheet? · Kerf Replay</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163837;--weak:#4c6760;--teal:#183f43;--cream:#f8f8f1;--pale:#d6e0d7;--lime:#bedfc0;--amber:#ffab60;--mono:"SFMono-Regular",Menlo,Consolas,monospace}
+body{margin:0;color:var(--ink);background:var(--cream);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0;text-wrap:pretty}
+h1,h2{line-height:1.13;letter-spacing:-.038em;font-weight:665}
+h1{font-size:clamp(34px,4.4vw,57px);margin:8px 0 14px}
+h2{font-size:clamp(22px,2.18vw,28px)}
+:lang(zh) h1,:lang(zh) h2{letter-spacing:0;line-height:1.26}
+p{color:var(--weak)}
+.page{max-width:1256px;margin:auto;padding-inline:clamp(16px,5vw,60px)}
+header{border-bottom:1px solid var(--pale)}
+.row,footer,.line,.logo,#download,.key,.key span{display:flex;align-items:center;gap:10px}
+.row,footer{justify-content:space-between}
+header .row{min-height:72px}
+a{color:inherit;text-underline-offset:4px}
+.logo{letter-spacing:-.04em;font-size:20px;font-weight:700;text-decoration:none}
+button,input,a{touch-action:manipulation}
+button{border:1px solid #bccdc2;color:inherit;background:#fffffc;font:inherit;font-weight:580;border-radius:9px;cursor:pointer;min-height:42px;padding:7px 16px}
+button:hover:enabled{border-color:var(--teal);background:#edf4e9}
+button:disabled{opacity:.4;cursor:default}
+:is(button,a,input):focus-visible{outline:3px solid #d86d18;outline-offset:3px}
+#lang{font-size:14px;min-height:38px}
+.tag,#fig,#stock,.maps b,footer{font:600 12px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+#series{margin-top:clamp(26px,3.6vw,46px)}
+.tag{color:#38665b}
+.dek{max-width:840px;font-size:clamp(16px,1.58vw,19px)}
+#study{display:grid;grid-template-columns:1.37fr 1fr;margin-top:30px;border-radius:21px;background:white;border:1px solid var(--pale);overflow:hidden}
+.plate{background:var(--teal);color:white;padding:clamp(19px,2.6vw,34px);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+#stock{letter-spacing:.015em;color:#c5dbd6;text-transform:none}
+#fig{color:var(--amber)}
+#draft,.maps svg{display:block;width:100%;height:auto}
+#draft{max-width:680px;margin:auto}
+#draft text{fill:#eff6e9;font-family:var(--mono);font-size:17px}
+#draft text.strong{font-size:21px;font-weight:600}
+#draft text.amber{fill:var(--amber)}
+#draft text.ink{fill:var(--ink)}
+.key{flex-wrap:wrap;gap:10px 19px}
+.key span{gap:6px;font-size:13px;color:#e8f3ed}
+.key span:before{content:'';width:13px;height:13px;border-radius:2px;background:var(--lime)}
+.key #slot:before{background:var(--amber)}
+.key #trim:before{background:repeating-linear-gradient(130deg,#9bc2be 0,#9bc2be 1px,transparent 1px,transparent 4px);border:1px solid #90aaa5;width:11px;height:11px}
+.panel{padding:clamp(20px,2.8vw,38px);display:flex;flex-direction:column;justify-content:center}
+.head label{font-size:15px;font-weight:600}
+output{font:600 clamp(24px,2.6vw,33px)/1.3 var(--mono);letter-spacing:-.07em;white-space:nowrap}
+.controls{margin-top:11px;gap:14px}
+.controls button{font:500 23px/1.2 system-ui;padding:0;width:43px;flex-shrink:0;margin-bottom:10px}
+.controls>div{flex:1;min-width:0}
+input{margin:0;display:block;width:100%;accent-color:#175858;cursor:pointer;min-height:30px}
+.ticks{display:flex;justify-content:space-between;color:var(--weak);font:12px var(--mono)}
+#quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px}
+#quick button{padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font:13px/1.35 var(--mono)}
+#quick small{opacity:.88;font:inherit}
+#quick button[aria-pressed=true],button.dark{color:#fff;background:var(--teal);border-color:var(--teal)}
+button.dark:enabled:hover{background:#255859}
+#result{border-top:1px solid var(--pale);margin-top:21px;padding-top:20px}
+#reason{margin-top:9px;font-size:15px;min-height:4.5em}
+.nums{display:grid;grid-template-columns:1.15fr 1.2fr .7fr;gap:8px;margin-top:14px}
+.nums span,.maps span{font-size:13px;color:var(--weak)}
+.nums b{display:block;font:600 26px/1.36 var(--mono);letter-spacing:-.04em}
+#compare,#facts{display:grid;gap:clamp(24px,4vw,63px);margin:42px 0;align-items:center;grid-template-columns:1fr 1fr}
+#compare p:not(.tag),#facts p{margin-top:12px}
+#compare h2{margin-top:8px}
+.line{flex-wrap:wrap;gap:15px 21px;font-size:14px;font-weight:600;margin-top:23px}
+#download{padding:12px 16px}
+.small{font-size:13px}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.maps .row{margin-bottom:9px;flex-wrap:wrap}
+.maps svg{background:#eef0e8;border-radius:5px}
+#facts{border-top:1px solid var(--pale);padding-top:33px;align-items:start;line-height:1.62;font-size:15px}
+#facts h2{font-size:21px}
+footer{color:var(--weak);letter-spacing:.02em;text-transform:none;border-top:1px solid var(--pale);padding:25px 0 36px;flex-wrap:wrap}
+@media(max-width:1000px){#study{grid-template-columns:1.08fr 1fr}.page{padding-inline:3.8vw}#compare{grid-template-columns:.97fr 1fr}.key{gap:7px 12px}.maps{gap:10px}}
+@media(max-width:820px){.page{max-width:720px;padding-inline:clamp(15px,4.6vw,34px)}#study,#compare,#facts{grid-template-columns:1fr}#compare,#facts{margin:32px 0}#series{margin-top:27px}header .row{min-height:62px}.plate{gap:10px}.panel{padding:22px}#reason{min-height:0}#study{margin-top:23px}#draft{max-height:285px}}
+@media(max-width:490px){#draft text{font-size:21px}#draft text.strong{font-size:24px}.plate,.panel{padding:16px}#stock,#fig,.key span{font-size:11px}.nums span,.maps span{font-size:12px}.key{gap:5px 11px}#quick button{font-size:12px}#quick{gap:4px}.controls{gap:9px}.head label{font-size:14px}.maps .row{gap:3px;display:grid}#reason{font-size:14px}.line{gap:11px 15px}.logo{font-size:18px}#compare,#facts{gap:21px}.ticks{font-size:10px}.controls button{width:36px}.dek{font-size:15px}h1{font-size:32px}.tag{font-size:11px}}
+@media print{body{background:white}.plate,#quick button{print-color-adjust:exact;-webkit-print-color-adjust:exact}#study,#compare,#facts{break-inside:avoid}.controls,.line,.small,#lang{display:none}#study{grid-template-columns:1.2fr 1fr}.page{max-width:none;padding:0}header .row{min-height:38px}#series,#study,#compare,#facts{margin-block:15px}h1{font-size:34px}.panel{padding:16px}.key{font-size:10px}#compare,#facts{grid-template-columns:1fr 1fr;font-size:13px}footer{padding-block:10px}}
+
+</style>
+</head>
+<body>
+<header><div class="page row">
+<a class="logo replay" href="./"><svg viewBox="0 0 36 36" width="34" aria-hidden="true"><rect width="36" height="36" rx="8" fill="#183e43"/><path d="M6 6h10v24H6zM19 6h11v9H19z" fill="#fffbe9"/><path d="M19 18h11v12H19z" fill="#ffa454"/></svg>Kerf Replay</a>
+<button id="lang" type="button">中文</button>
+</div></header>
+<main class="page">
+<p class="tag" id="series"></p>
+<h1 id="title"></h1>
+<p class="dek" id="intro"></p>
+<noscript>Enable JavaScript for the nine examples and local downloads. 请开启 JavaScript 查看样例并下载文件。</noscript>
+<section id="study">
+<div class="plate">
+<div class="row"><span id="fig"></span><span id="stock"></span></div>
+<svg id="draft" viewBox="0 0 590 311" role="img" aria-labelledby="drawing"></svg>
+<div class="key"><span id="part"></span><span id="slot"></span><span id="trim"></span></div>
+</div>
+<div class="panel">
+<div class="row head"><label for="height" id="label"></label><output id="now" for="height"></output></div>
+<div class="row controls">
+<button type="button" id="minus">−</button>
+<div><input id="height" type="range" value="99" min="96" max="104" step="1" dir="ltr"><div class="ticks" aria-hidden="true"><span>96</span><span>98</span><span>100</span><span>102</span><span>104</span></div></div>
+<button type="button" id="plus">+</button>
+</div>
+<div id="quick"></div>
+<div aria-live="polite" aria-atomic="true" id="result">
+<h2 id="verdict"></h2>
+<p id="reason"></p>
+<div class="nums">
+<div><span id="buy"></span><b id="sheets"></b></div>
+<div><span id="price"></span><b id="cost"></b></div>
+<div><span id="split"></span><b id="cuts"></b></div>
+</div>
+</div>
+</div>
+</section>
+<section id="compare">
+<div><p class="tag" id="record"></p><h2 id="changes"></h2><p id="explain"></p>
+<div class="line"><button id="download" class="dark"><svg viewBox="0 0 20 20" aria-hidden="true" width="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15v2h16v-2M10 13V2m-5 5 5 5 5-5"/></svg><span id="get"></span></button><a class="replay" id="view" href="./"></a></div>
+<p class="small" id="open"></p></div>
+<div class="maps"><div><div class="row"><b>S01</b><span id="s1"></span></div><svg id="map1" viewBox="0 0 2440 1220" role="img"></svg></div>
+<div><div class="row"><b>S02</b><span id="s2"></span></div><svg id="map2" viewBox="0 0 2440 1220" role="img"></svg></div></div>
+</section>
+<section id="facts">
+<div><h2 id="policy"></h2><p id="rule"></p><p id="limit"></p></div>
+<div><h2 id="data"></h2><p id="inputs"></p><p id="checks"></p></div>
+</section>
+<footer><span id="credit"></span> <span>Lattice Skiff AI · MIT</span></footer>
+</main>
+<script>
+'use strict';
+const observations=[{"h":96,"n":2,"cuts":27,"cost":144,"zip":"UEsDBBQAAAAIAAAAlV3huaHEFwEAAJ4CAAAMAAAAc3VtbWFyeS5qc29uzZDNSsQwFIX3fYrQ9SBpWhlxOepSEcdZiLgI6cUE22RIUkIZ5rnc+2Tm3s50BhHcugmc7/6ck7srGCut7KG8ZuWdjX5McmTK2eA6KBdYDdGpDyyvjFeabbsxOdeyr09WXbG+n5oGayL2HLUavAerRmSb9e0Et94oeAT/AGmtAWhgKS44P+0Iz2414JQg5KG30sawCdBmyKc10seQVXV5sCIllqQspHsZwRvZ3bhAFlXTzB44+2Kga3MMBRbruVrzmqrJRO2G+HRwnWMETIvyNSvGdvRmbjBUueYVLSc0X4tmzrgbsuEfZ6TOZNqosVE0DT9hDeZdT/8R4ozP16hndLxIQ2C/+D20+Aehxc/M9RQ5v2/FvvgGUEsDBBQAAAAIAAAAlV1wFS0+owEAABgFAAAMAAAAc2VxdWVuY2UuY3N2fdRZTsMwEAbgdyRuMg8e735kvQAHqEKT0qir0iC4Gw8ciSvg8ZalBPXFzXz6Mxkn/vn6vvSn9W7V1nDpmzO8H9seXvd0ad9s8rI/ndPqo637bVpvm/Zt20P12V6gr3YN7JpuA11zqNpj3XRwrrp+tT7Vze3NC0NAOBxA+R+XggFyZBDTEC0D4a9IA3fR8mxDLdh0N+Gst5a5TEWkkumIqTSxktlsZbSWmWiplKzRngru4ClSNaO+nrsV1K3vNUmdpE0NUMg4lCuWqZnR5VBL0htLM6DB/D2D+6jdXJOIyQYpWAmZrf+fcZgZcYpa4jjhVP9zwpnzwml0xEdDFloFDg9JiytNJLaijaQtEQWH3UNH++g7oR6HvmMyal20mmiqj/qO2Sh44bpwZFYET+XkbXhMhOekzbW2eeJCUSumWFusCk3TzMaxgg3WzewsFP0Lkyhnhbo4DMoZ53IcMM7xP8F8eDZrAqakJS0mmuqkx30gV0UPW8iNDZqqk2nIiPnyeaFkOC6sv99jpOW4oNL4S+GOqMMi02nB/R6QpcqEat+ip79QSwMEFAAAAAgAAACVXfHBusEPAQAA2AIAAA0AAABwbGFjZW1lbnQuY3N2hdLLToQwFAbgvYnvMCtX/6IXemGpM/oA4n6C0JFGoISLZp7NhY/kK9gKxFuAdENzvv7nFPh4e+96lz0fbY7ODW1mMNS2R+ZygzqtjH9qzijNqUfvGjRlmpn8+Grzvpg3hbFPhS8Pbe13Mbm8SAjFqTVdgarCNR5cs7vaPaadAYXwi1JNwGON2q1h5mlE5Aq/xX1qy69UTZSHnEDJRRcCtZbL7gaJzcOUvqX2WNGFxhNkIwxDLtI9DvbF43aODZNKFYFLsaZ9duwrITvIcOJsuj/8DvvSpH2IDpgSzcFFuOX/6NlOwWIT8hHGclNGU3utNqkYKVP6N2Xf9ICkMOVp+llERMBisszCV2X+zf+En1BLAQIUAxQAAAAIAAAAlV3huaHEFwEAAJ4CAAAMAAAAAAAAAAAAAACkAQAAAABzdW1tYXJ5Lmpzb25QSwECFAMUAAAACAAAAJVdcBUtPqMBAAAYBQAADAAAAAAAAAAAAAAApAFBAQAAc2VxdWVuY2UuY3N2UEsBAhQDFAAAAAgAAACVXfHBusEPAQAA2AIAAA0AAAAAAAAAAAAAAKQBDgMAAHBsYWNlbWVudC5jc3ZQSwUGAAAAAAMAAwCvAAAASAQAAAAA","sha":"1acf30efba3b950b285da999ff03695342aa8cdff597caa94e251f972ed34a33","parts":[[1,"A",5,5,1180,398],[1,"A",5,406,1180,398],[1,"E",5,807,1130,76],[1,"E",5,886,1130,76],[1,"B",1188,5,710,398],[1,"B",1188,406,710,398],[1,"C",1188,807,674,365],[1,"C",1901,406,365,674],[1,"F",1901,1083,355,88],[1,"F",1901,5,355,88],[1,"F",1901,96,355,88],[1,"F",1901,187,355,88],[1,"F",1901,278,355,88],[2,"D",5,5,540,290],[2,"D",5,298,540,290]]},{"h":97,"n":2,"cuts":27,"cost":144,"zip":"UEsDBBQAAAAIAAAAlV3huaHEFwEAAJ4CAAAMAAAAc3VtbWFyeS5qc29uzZDNSsQwFIX3fYrQ9SBpWhlxOepSEcdZiLgI6cUE22RIUkIZ5rnc+2Tm3s50BhHcugmc7/6ck7srGCut7KG8ZuWdjX5McmTK2eA6KBdYDdGpDyyvjFeabbsxOdeyr09WXbG+n5oGayL2HLUavAerRmSb9e0Et94oeAT/AGmtAWhgKS44P+0Iz2414JQg5KG30sawCdBmyKc10seQVXV5sCIllqQspHsZwRvZ3bhAFlXTzB44+2Kga3MMBRbruVrzmqrJRO2G+HRwnWMETIvyNSvGdvRmbjBUueYVLSc0X4tmzrgbsuEfZ6TOZNqosVE0DT9hDeZdT/8R4ozP16hndLxIQ2C/+D20+Aehxc/M9RQ5v2/FvvgGUEsDBBQAAAAIAAAAlV1wFS0+owEAABgFAAAMAAAAc2VxdWVuY2UuY3N2fdRZTsMwEAbgdyRuMg8e735kvQAHqEKT0qir0iC4Gw8ciSvg8ZalBPXFzXz6Mxkn/vn6vvSn9W7V1nDpmzO8H9seXvd0ad9s8rI/ndPqo637bVpvm/Zt20P12V6gr3YN7JpuA11zqNpj3XRwrrp+tT7Vze3NC0NAOBxA+R+XggFyZBDTEC0D4a9IA3fR8mxDLdh0N+Gst5a5TEWkkumIqTSxktlsZbSWmWiplKzRngru4ClSNaO+nrsV1K3vNUmdpE0NUMg4lCuWqZnR5VBL0htLM6DB/D2D+6jdXJOIyQYpWAmZrf+fcZgZcYpa4jjhVP9zwpnzwml0xEdDFloFDg9JiytNJLaijaQtEQWH3UNH++g7oR6HvmMyal20mmiqj/qO2Sh44bpwZFYET+XkbXhMhOekzbW2eeJCUSumWFusCk3TzMaxgg3WzewsFP0Lkyhnhbo4DMoZ53IcMM7xP8F8eDZrAqakJS0mmuqkx30gV0UPW8iNDZqqk2nIiPnyeaFkOC6sv99jpOW4oNL4S+GOqMMi02nB/R6QpcqEat+ip79QSwMEFAAAAAgAAACVXfHBusEPAQAA2AIAAA0AAABwbGFjZW1lbnQuY3N2hdLLToQwFAbgvYnvMCtX/6IXemGpM/oA4n6C0JFGoISLZp7NhY/kK9gKxFuAdENzvv7nFPh4e+96lz0fbY7ODW1mMNS2R+ZygzqtjH9qzijNqUfvGjRlmpn8+Grzvpg3hbFPhS8Pbe13Mbm8SAjFqTVdgarCNR5cs7vaPaadAYXwi1JNwGON2q1h5mlE5Aq/xX1qy69UTZSHnEDJRRcCtZbL7gaJzcOUvqX2WNGFxhNkIwxDLtI9DvbF43aODZNKFYFLsaZ9duwrITvIcOJsuj/8DvvSpH2IDpgSzcFFuOX/6NlOwWIT8hHGclNGU3utNqkYKVP6N2Xf9ICkMOVp+llERMBisszCV2X+zf+En1BLAQIUAxQAAAAIAAAAlV3huaHEFwEAAJ4CAAAMAAAAAAAAAAAAAACkAQAAAABzdW1tYXJ5Lmpzb25QSwECFAMUAAAACAAAAJVdcBUtPqMBAAAYBQAADAAAAAAAAAAAAAAApAFBAQAAc2VxdWVuY2UuY3N2UEsBAhQDFAAAAAgAAACVXfHBusEPAQAA2AIAAA0AAAAAAAAAAAAAAKQBDgMAAHBsYWNlbWVudC5jc3ZQSwUGAAAAAAMAAwCvAAAASAQAAAAA","sha":"1acf30efba3b950b285da999ff03695342aa8cdff597caa94e251f972ed34a33","parts":[[1,"A",5,5,1180,398],[1,"A",5,406,1180,398],[1,"E",5,807,1130,76],[1,"E",5,886,1130,76],[1,"B",1188,5,710,398],[1,"B",1188,406,710,398],[1,"C",1188,807,674,365],[1,"C",1901,406,365,674],[1,"F",1901,1083,355,88],[1,"F",1901,5,355,88],[1,"F",1901,96,355,88],[1,"F",1901,187,355,88],[1,"F",1901,278,355,88],[2,"D",5,5,540,290],[2,"D",5,298,540,290]]},{"h":98,"n":1,"cuts":26,"cost":72,"zip":"UEsDBBQAAAAIAAAAlV2rAD+tJAEAAIwCAAAMAAAAc3VtbWFyeS5qc29uhZC9asMwFIX3PIXwHIIt7Mbt1rQdW0rcDKV0EPKlErElI8kYE/Jc3ftk9ZUdJwRBFsH57t/ROSwIiRSrIXog0Ytypu9YT7hWVlcQLbFqneZ7LG+k4YI0Vd9pXZK/X5LkpK7HplZJhz0nzVtjQPEe2a54HmFjJId3MG/QFQLAD6zpKo7PO+yH3rQ4lXhkoFZMObuzUM6wYcZZVNl0yit655WC7pU5MJJVT9pen8DRTwlVObjgoLCcr1dxlvtqJ53QrdtOR3HpmACaRfk1KEIO/h24RE9RESd+uUdzWH7mgut2OHgjRd/ZydIJbKRpGp+xAPkj/HcSSi/4HEY6o1MgmQfHZdg0DZie4g7Z3jK+J48Bm1nY5X0e8HhtMRkdDu/34rj4B1BLAwQUAAAACAAAAJVdxTQgB50BAADuBAAADAAAAHNlcXVlbmNlLmNzdo3UWU7DMBAG4HckbjIP8T55ZL0AB6hCk9Koq1IjuBsPHIkrMOMlS4Na1JfU/vJnPHby8/V98oflZtHWcPLNEd73rYfXLQ9tm1W+9Idjuvpoa79O1+umfVt7qD7bE/hq08Cm6VbQNbuq3ddNB8eq84vloW5ub14KAQJ2OzD0k1oVIKQoICWoEkEBFiXcRSonlKfjc4VA+kv3apepYkrjSDqMz7TV2eoYqwsbg/mJqQRnSToae4rUnFGaz6EqllC6bG0sQWHgYWbGqYikXUrGtDp+aLROBOqEg/tocbA8yXTSMiXLTEumTmDAIWMWXBQ6axoY8WvZImyd0ErEdA4a0pU13GVl4SFxOeE8P0q3ThM3qtdxB11ZBs0559nSYq/1RF/LTtuIaGMTaE0x2Oi4LQ4eE7UDDZOyPxuyZEt1Zepy8/6Ti2N8LTnsouTbw/mgdQ+9QAynw8FzekmKCUac7KHhxikney16jVqFMJqcaOptxmEHpTT5OLnL2WrG2YzKpqVnq3vLdQRLSX9bM7GXapbD58Xwm52/AUnFWn8BUEsDBBQAAAAIAAAAlV1IwPrhEQEAAOECAAANAAAAcGxhY2VtZW50LmNzdo3SSU7DMBgF4D0Sd8iK1Vt4jrMsLRyAsK9C4hCrmZQB1LOx4EhcAScmElJJiryx5U/PT/r99fHZD016OtoMfTN2qcFY2wFpkxnUSWXcrj2jNPmAoWnRlklqsuO7zYZiORTGvhbueuxqd4rI7U1MKPLO9AWqCjs8N21wF7wkvQGFdItSTcAjjbrZwmyCetM/4Cmx5RwriHKQE4Rq1U2JXG/Te8Q2802FlgjpytM/jjmht+UeB/vmbOdCqeB01lxJqFDgbPpV7uqGUXSFHxAXpsznwlorSEHAInJZY4G+8SZ9xL40yeAooyqcC7hBcCn/eH+x3Fst+HUrwJjU/8uV3l7mMjfT9BTsfmP/vyak/SC+AVBLAQIUAxQAAAAIAAAAlV2rAD+tJAEAAIwCAAAMAAAAAAAAAAAAAACkAQAAAABzdW1tYXJ5Lmpzb25QSwECFAMUAAAACAAAAJVdxTQgB50BAADuBAAADAAAAAAAAAAAAAAApAFOAQAAc2VxdWVuY2UuY3N2UEsBAhQDFAAAAAgAAACVXUjA+uERAQAA4QIAAA0AAAAAAAAAAAAAAKQBFQMAAHBsYWNlbWVudC5jc3ZQSwUGAAAAAAMAAwCvAAAAUQQAAAAA","sha":"2edaaff1906dd1ef174a21ef4d061f735740b4cea21666840c17207484544a99","parts":[[1,"A",5,5,1180,398],[1,"A",1188,5,1180,398],[1,"E",5,406,1130,76],[1,"E",1138,406,1130,76],[1,"B",5,485,710,398],[1,"B",718,485,710,398],[1,"C",1431,485,365,674],[1,"C",1799,485,365,674],[1,"D",5,886,540,290],[1,"D",718,886,540,290],[1,"F",2167,485,88,355],[1,"F",2167,843,88,355],[1,"F",2258,485,88,355],[1,"F",2258,843,88,355],[2,"F",5,5,355,88]]},{"h":99,"n":2,"cuts":27,"cost":144,"zip":"UEsDBBQAAAAIAAAAlV3huaHEFwEAAJ4CAAAMAAAAc3VtbWFyeS5qc29uzZDNSsQwFIX3fYrQ9SBpWhlxOepSEcdZiLgI6cUE22RIUkIZ5rnc+2Tm3s50BhHcugmc7/6ck7srGCut7KG8ZuWdjX5McmTK2eA6KBdYDdGpDyyvjFeabbsxOdeyr09WXbG+n5oGayL2HLUavAerRmSb9e0Et94oeAT/AGmtAWhgKS44P+0Iz2414JQg5KG30sawCdBmyKc10seQVXV5sCIllqQspHsZwRvZ3bhAFlXTzB44+2Kga3MMBRbruVrzmqrJRO2G+HRwnWMETIvyNSvGdvRmbjBUueYVLSc0X4tmzrgbsuEfZ6TOZNqosVE0DT9hDeZdT/8R4ozP16hndLxIQ2C/+D20+Aehxc/M9RQ5v2/FvvgGUEsDBBQAAAAIAAAAlV1wFS0+owEAABgFAAAMAAAAc2VxdWVuY2UuY3N2fdRZTsMwEAbgdyRuMg8e735kvQAHqEKT0qir0iC4Gw8ciSvg8ZalBPXFzXz6Mxkn/vn6vvSn9W7V1nDpmzO8H9seXvd0ad9s8rI/ndPqo637bVpvm/Zt20P12V6gr3YN7JpuA11zqNpj3XRwrrp+tT7Vze3NC0NAOBxA+R+XggFyZBDTEC0D4a9IA3fR8mxDLdh0N+Gst5a5TEWkkumIqTSxktlsZbSWmWiplKzRngru4ClSNaO+nrsV1K3vNUmdpE0NUMg4lCuWqZnR5VBL0htLM6DB/D2D+6jdXJOIyQYpWAmZrf+fcZgZcYpa4jjhVP9zwpnzwml0xEdDFloFDg9JiytNJLaijaQtEQWH3UNH++g7oR6HvmMyal20mmiqj/qO2Sh44bpwZFYET+XkbXhMhOekzbW2eeJCUSumWFusCk3TzMaxgg3WzewsFP0Lkyhnhbo4DMoZ53IcMM7xP8F8eDZrAqakJS0mmuqkx30gV0UPW8iNDZqqk2nIiPnyeaFkOC6sv99jpOW4oNL4S+GOqMMi02nB/R6QpcqEat+ip79QSwMEFAAAAAgAAACVXfHBusEPAQAA2AIAAA0AAABwbGFjZW1lbnQuY3N2hdLLToQwFAbgvYnvMCtX/6IXemGpM/oA4n6C0JFGoISLZp7NhY/kK9gKxFuAdENzvv7nFPh4e+96lz0fbY7ODW1mMNS2R+ZygzqtjH9qzijNqUfvGjRlmpn8+Grzvpg3hbFPhS8Pbe13Mbm8SAjFqTVdgarCNR5cs7vaPaadAYXwi1JNwGON2q1h5mlE5Aq/xX1qy69UTZSHnEDJRRcCtZbL7gaJzcOUvqX2WNGFxhNkIwxDLtI9DvbF43aODZNKFYFLsaZ9duwrITvIcOJsuj/8DvvSpH2IDpgSzcFFuOX/6NlOwWIT8hHGclNGU3utNqkYKVP6N2Xf9ICkMOVp+llERMBisszCV2X+zf+En1BLAQIUAxQAAAAIAAAAlV3huaHEFwEAAJ4CAAAMAAAAAAAAAAAAAACkAQAAAABzdW1tYXJ5Lmpzb25QSwECFAMUAAAACAAAAJVdcBUtPqMBAAAYBQAADAAAAAAAAAAAAAAApAFBAQAAc2VxdWVuY2UuY3N2UEsBAhQDFAAAAAgAAACVXfHBusEPAQAA2AIAAA0AAAAAAAAAAAAAAKQBDgMAAHBsYWNlbWVudC5jc3ZQSwUGAAAAAAMAAwCvAAAASAQAAAAA","sha":"1acf30efba3b950b285da999ff03695342aa8cdff597caa94e251f972ed34a33","parts":[[1,"A",5,5,1180,398],[1,"A",5,406,1180,398],[1,"E",5,807,1130,76],[1,"E",5,886,1130,76],[1,"B",1188,5,710,398],[1,"B",1188,406,710,398],[1,"C",1188,807,674,365],[1,"C",1901,406,365,674],[1,"F",1901,1083,355,88],[1,"F",1901,5,355,88],[1,"F",1901,96,355,88],[1,"F",1901,187,355,88],[1,"F",1901,278,355,88],[2,"D",5,5,540,290],[2,"D",5,298,540,290]]},{"h":100,"n":2,"cuts":27,"cost":144,"zip":"UEsDBBQAAAAIAAAAlV3huaHEFwEAAJ4CAAAMAAAAc3VtbWFyeS5qc29uzZDNSsQwFIX3fYrQ9SBpWhlxOepSEcdZiLgI6cUE22RIUkIZ5rnc+2Tm3s50BhHcugmc7/6ck7srGCut7KG8ZuWdjX5McmTK2eA6KBdYDdGpDyyvjFeabbsxOdeyr09WXbG+n5oGayL2HLUavAerRmSb9e0Et94oeAT/AGmtAWhgKS44P+0Iz2414JQg5KG30sawCdBmyKc10seQVXV5sCIllqQspHsZwRvZ3bhAFlXTzB44+2Kga3MMBRbruVrzmqrJRO2G+HRwnWMETIvyNSvGdvRmbjBUueYVLSc0X4tmzrgbsuEfZ6TOZNqosVE0DT9hDeZdT/8R4ozP16hndLxIQ2C/+D20+Aehxc/M9RQ5v2/FvvgGUEsDBBQAAAAIAAAAlV1wFS0+owEAABgFAAAMAAAAc2VxdWVuY2UuY3N2fdRZTsMwEAbgdyRuMg8e735kvQAHqEKT0qir0iC4Gw8ciSvg8ZalBPXFzXz6Mxkn/vn6vvSn9W7V1nDpmzO8H9seXvd0ad9s8rI/ndPqo637bVpvm/Zt20P12V6gr3YN7JpuA11zqNpj3XRwrrp+tT7Vze3NC0NAOBxA+R+XggFyZBDTEC0D4a9IA3fR8mxDLdh0N+Gst5a5TEWkkumIqTSxktlsZbSWmWiplKzRngru4ClSNaO+nrsV1K3vNUmdpE0NUMg4lCuWqZnR5VBL0htLM6DB/D2D+6jdXJOIyQYpWAmZrf+fcZgZcYpa4jjhVP9zwpnzwml0xEdDFloFDg9JiytNJLaijaQtEQWH3UNH++g7oR6HvmMyal20mmiqj/qO2Sh44bpwZFYET+XkbXhMhOekzbW2eeJCUSumWFusCk3TzMaxgg3WzewsFP0Lkyhnhbo4DMoZ53IcMM7xP8F8eDZrAqakJS0mmuqkx30gV0UPW8iNDZqqk2nIiPnyeaFkOC6sv99jpOW4oNL4S+GOqMMi02nB/R6QpcqEat+ip79QSwMEFAAAAAgAAACVXfHBusEPAQAA2AIAAA0AAABwbGFjZW1lbnQuY3N2hdLLToQwFAbgvYnvMCtX/6IXemGpM/oA4n6C0JFGoISLZp7NhY/kK9gKxFuAdENzvv7nFPh4e+96lz0fbY7ODW1mMNS2R+ZygzqtjH9qzijNqUfvGjRlmpn8+Grzvpg3hbFPhS8Pbe13Mbm8SAjFqTVdgarCNR5cs7vaPaadAYXwi1JNwGON2q1h5mlE5Aq/xX1qy69UTZSHnEDJRRcCtZbL7gaJzcOUvqX2WNGFxhNkIwxDLtI9DvbF43aODZNKFYFLsaZ9duwrITvIcOJsuj/8DvvSpH2IDpgSzcFFuOX/6NlOwWIT8hHGclNGU3utNqkYKVP6N2Xf9ICkMOVp+llERMBisszCV2X+zf+En1BLAQIUAxQAAAAIAAAAlV3huaHEFwEAAJ4CAAAMAAAAAAAAAAAAAACkAQAAAABzdW1tYXJ5Lmpzb25QSwECFAMUAAAACAAAAJVdcBUtPqMBAAAYBQAADAAAAAAAAAAAAAAApAFBAQAAc2VxdWVuY2UuY3N2UEsBAhQDFAAAAAgAAACVXfHBusEPAQAA2AIAAA0AAAAAAAAAAAAAAKQBDgMAAHBsYWNlbWVudC5jc3ZQSwUGAAAAAAMAAwCvAAAASAQAAAAA","sha":"1acf30efba3b950b285da999ff03695342aa8cdff597caa94e251f972ed34a33","parts":[[1,"A",5,5,1180,398],[1,"A",5,406,1180,398],[1,"E",5,807,1130,76],[1,"E",5,886,1130,76],[1,"B",1188,5,710,398],[1,"B",1188,406,710,398],[1,"C",1188,807,674,365],[1,"C",1901,406,365,674],[1,"F",1901,1083,355,88],[1,"F",1901,5,355,88],[1,"F",1901,96,355,88],[1,"F",1901,187,355,88],[1,"F",1901,278,355,88],[2,"D",5,5,540,290],[2,"D",5,298,540,290]]},{"h":101,"n":1,"cuts":27,"cost":72,"zip":"UEsDBBQAAAAIAAAAlV1QCCkoIwEAAI0CAAAMAAAAc3VtbWFyeS5qc29uhZBPS8MwGMbv/RSh5zHa0NLhzalHRVZ3EPEQ0hcT1iYlSQll7HN595PZN+26oRUvged5//3yHCNCYsUaiG9I/KCc6T3rCdfK6hriFVat0/yA5a00XJC27r3WFfn6JOmGNM3Y1CnpsOeseWcMKN6jty/vR7M1ksMzmCfwpQAIAwVdJ8llh33R2w6n0mAZaBRTzu4tVLPZMuMsqnw6FRQtglLgH5kDI1l9p+3PEzj6KqGuBgoOCsubYp2kNFS9dEJ3bjcdxaVjAgiL8m1QhBzDO/gSmeIyScPyYM1hhZkrX3fDwX9SDJ1eVk5gI82y5GILkB8ifCel9Mqfw8hm6xxIHozTahmaLkBPcS9h7xg/kNsFzPwPyutUZshfjCPi8L5Hp+gbUEsDBBQAAAAIAAAAlV2E1UAdqAEAABMFAAAMAAAAc2VxdWVuY2UuY3N2jdRJTsNAEAXQPRI3qUXPXb1kvAAHiEziECujHCO4GwuOxBWo6sGOY5SgbJyul9/VQ/zz9X3s9vP1rFnAsasP8L5rOnjd8NCmXpbHbn/ITx/Nolvl51XdvK06qD6bI3TVuoZ13S6hrbdVs1vULRyqtpvN94v69uZFSJCw3YKljzJagFRSQE7QAUEDigB3iaoR5XKaV0qkr/Rb4wvVTGkcScfxiXamWJNijXApmGfMLXhH0tPYU6L2jFK9hOrUQvDFutSCxshjZcKpiax9Tsa8Op40WS8j9dLDfbI4WC4yHW2ZVqHQwNRLjDhmTIKFMEXTwAm/li3j0UmjZUrnoCFdO8u7rB08ZK5GnOsn6c4b4lb3Op2gDyFqzjnPVg57bUb6WnY+RkSXNoHWlIKtScfi4TFTN9BYVP3dUIEt9VWoL5v3n1w8xdeS4ykq/nm8H7TuYS8Q4+3w8Jz/JGKEEUdnaHnjtFe9lr1Go2MYFUea9rbgeIJK2XKd/OVsPeFsTtqmpRdrest9REtJf1s7spd6VsPrxVKnQZYLlFTpVQ2vFq4Qy2lxZsHoF1BLAwQUAAAACAAAAJVdSMD64REBAADhAgAADQAAAHBsYWNlbWVudC5jc3aN0klOwzAYBeA9EnfIitVbeI6zLC0cgLCvQuIQq5mUAdSzseBIXAEnJhJSSYq8seVPz0/6/fXx2Q9NejraDH0zdqnBWNsBaZMZ1Ell3K49ozT5gKFp0ZZJarLju82GYjkUxr4W7nrsaneKyO1NTCjyzvQFqgo7PDdtcBe8JL0BhXSLUk3AI4262cJsgnrTP+ApseUcK4hykBOEatVNiVxv03vENvNNhZYI6crTP445obflHgf75mznQqngdNZcSahQ4Gz6Ve7qhlF0hR8QF6bM58JaK0hBwCJyWWOBvvEmfcS+NMngKKMqnAu4QXAp/3h/sdxbLfh1K8CY1P/Lld5e5jI30/QU7H5j/78mpP0gvgFQSwECFAMUAAAACAAAAJVdUAgpKCMBAACNAgAADAAAAAAAAAAAAAAApAEAAAAAc3VtbWFyeS5qc29uUEsBAhQDFAAAAAgAAACVXYTVQB2oAQAAEwUAAAwAAAAAAAAAAAAAAKQBTQEAAHNlcXVlbmNlLmNzdlBLAQIUAxQAAAAIAAAAlV1IwPrhEQEAAOECAAANAAAAAAAAAAAAAACkAR8DAABwbGFjZW1lbnQuY3N2UEsFBgAAAAADAAMArwAAAFsEAAAAAA==","sha":"75310434aebe69ad5b84c3e38d288b3f175cf70e067ff6a3322cafa5734521f9","parts":[[1,"A",5,5,1180,398],[1,"A",1188,5,1180,398],[1,"E",5,406,1130,76],[1,"E",1138,406,1130,76],[1,"B",5,485,710,398],[1,"B",718,485,710,398],[1,"C",1431,485,365,674],[1,"C",1799,485,365,674],[1,"D",5,886,540,290],[1,"D",718,886,540,290],[1,"F",2167,485,88,355],[1,"F",2167,843,88,355],[1,"F",2258,485,88,355],[1,"F",2258,843,88,355],[2,"F",5,5,355,88]]},{"h":102,"n":1,"cuts":27,"cost":72,"zip":"UEsDBBQAAAAIAAAAlV35rGTvJAEAAI0CAAAMAAAAc3VtbWFyeS5qc29uhZDNToQwFIX3PEXDejKBBubHnaMuNWZwFsa4aMqNNAMtaUsaMpnncu+TyS0MQxTjpsn57t/pOQWEhJJVEN6Q8EFa3TrWEq6kUSWEC6waq/gRyzuheUHqsnVK5eTrk8QbUlV9UyOFxZ6L5o3WIHmL7JDd97DWgsMz6CdwWQHgB9Z0GUXXHeZF7Rqcij3SUEkmrTkYyEdYM20NqnQ45RVdeyXBPTILWrDyTpmfJ3D0VUCZdy44SCxvVsvtduWrTthCNXY/HMWlfQJoFuVbpwg5+bfjAj2FWRT75R6NYfmZCVdNd/CfFH2nE7ktsJEmSXTFBYiPwn8npnTCxzCSEV0CST04L+ZN0xnTQ9xztveMH8ntjM30D5fTA6PJXx57i937HpyDb1BLAwQUAAAACAAAAJVdKGo/XKYBAAATBQAADAAAAHNlcXVlbmNlLmNzdo3USU7DQBAF0D0SN6mFe65eMl6AA0QmdoiVUY4R3I0FR+IKVPXgIUYJysbpevmurnb88/V96g7LzaKp4NTVR3jfNx28bnlpW6/yZXc4pquPpurW6XpdN2/rDsrP5gRdualhU7craOtd2eyruoVj2XaL5aGqb29eCgECdjsw9JFaFSCkKCAlKI+gAAsPd5HKCeVyvK8QSF/pt9plqpjSOpIO6zNtdbY6xurCxmC+Y2rBWZKO1p4iNWeU6jlUxRa8y9bGFhQGHiozTk0k7VIypt3xTaN1IlAnHNxHi4PlItPJyJT0mXqmTmDAIWMWXBQ6a1oY8WvZIhyd0ErEdA4a0pU1PGVl4SFxOeFcH6Vbp4kb1et4gs77oDnnPFta7LWe6GvZ6RgRbRwC7SkGGx2PxcFjonagoSj7Z0N6ttRXpi4P7z+5OMbXksMpSv55eD5o38MsEMPT4eA5/UmKCUacnKHhwSkney16jVqFMCpONM0243CCUpr8OLnL2WrG2Yzapq1nq3vLfQRLSX9bM7GXepbD68VQpz4nJpV7lcOrhSu+T4vDZfQLUEsDBBQAAAAIAAAAlV1IwPrhEQEAAOECAAANAAAAcGxhY2VtZW50LmNzdo3SSU7DMBgF4D0Sd8iK1Vt4jrMsLRyAsK9C4hCrmZQB1LOx4EhcAScmElJJiryx5U/PT/r99fHZD016OtoMfTN2qcFY2wFpkxnUSWXcrj2jNPmAoWnRlklqsuO7zYZiORTGvhbueuxqd4rI7U1MKPLO9AWqCjs8N21wF7wkvQGFdItSTcAjjbrZwmyCetM/4Cmx5RwriHKQE4Rq1U2JXG/Te8Q2802FlgjpytM/jjmht+UeB/vmbOdCqeB01lxJqFDgbPpV7uqGUXSFHxAXpsznwlorSEHAInJZY4G+8SZ9xL40yeAooyqcC7hBcCn/eH+x3Fst+HUrwJjU/8uV3l7mMjfT9BTsfmP/vyak/SC+AVBLAQIUAxQAAAAIAAAAlV35rGTvJAEAAI0CAAAMAAAAAAAAAAAAAACkAQAAAABzdW1tYXJ5Lmpzb25QSwECFAMUAAAACAAAAJVdKGo/XKYBAAATBQAADAAAAAAAAAAAAAAApAFOAQAAc2VxdWVuY2UuY3N2UEsBAhQDFAAAAAgAAACVXUjA+uERAQAA4QIAAA0AAAAAAAAAAAAAAKQBHgMAAHBsYWNlbWVudC5jc3ZQSwUGAAAAAAMAAwCvAAAAWgQAAAAA","sha":"232d01844813831ab6a6e25318762c1227a3516be817321a080b1d3dbbcd00c1","parts":[[1,"A",5,5,1180,398],[1,"A",1188,5,1180,398],[1,"E",5,406,1130,76],[1,"E",1138,406,1130,76],[1,"B",5,485,710,398],[1,"B",718,485,710,398],[1,"C",1431,485,365,674],[1,"C",1799,485,365,674],[1,"D",5,886,540,290],[1,"D",718,886,540,290],[1,"F",2167,485,88,355],[1,"F",2167,843,88,355],[1,"F",2258,485,88,355],[1,"F",2258,843,88,355],[2,"F",5,5,355,88]]},{"h":103,"n":1,"cuts":27,"cost":72,"zip":"UEsDBBQAAAAIAAAAlV3tQ22NJAEAAI0CAAAMAAAAc3VtbWFyeS5qc29uhZBPT4MwGMbvfIqG87IAgkNvTj1qzHAHYzw05Y1tBi1pSxqy7HN595PJWxhbJsZLk+f3/nv67ANCQklrCG9J+Cit7hztCFPSqArCBVaNVWyH5bXQjJOm6pxSJfn+InFO6npoaqWw2HPUrNUaJOuQbYuHATZaMHgB/Qyu4AB+YJUso+i0w7yqdYtTsUcaakmlNVsD5QQbqq1BlY2nvEpWXklwT9SCFrS6V+byBI6+CajK3gUDieX8enmTD4udsFy1djMexaVDAmgW5XuvCNn7t+cCPYVFFPvlHk1h+Zkzrtr+4D8p+k4nSsuxMUnT6IQ5iE/uvxMnyRmfwkgndAwk8+CwmDedzJge456zvaFsR+5mbGZ/uIyuZkz+8jhY7N+P4BD8AFBLAwQUAAAACAAAAJVdM5+6hqgBAAATBQAADAAAAHNlcXVlbmNlLmNzdo3US27CMBAG4H2l3mQW8Xu87PMCPQCiEErEUyFVe7cueqReoTNjOyFQQcUmeD5+jx/k5+v70O1mq0kzh0NX7+F923Twuuahdb0oj91un58+mnm3zM/LunlbdjD9bA7QTVc1rOp2AW29mTbbed3Cftp2k9luXt/evFQKFGw24OijralAaVVBTjARwQBWEe4S1SPK5TSvUkhf6bc2FGqY0jiSlvEz7W2xNsXayqdgnjG3EDzJQGNPiboTSvUSalILMRTrUwsGhUvljFMTWYecjHl1PGmyQQkNKsB9sjhYLjIdbZnRsdDINCgULBlnwVVli6aBI34tW8nRKWtUSuegId14x7tsPDxkrkec60fpPljizvQ6nWCIUTTnnGZrj722I30tOx8jok+bQGtKwc6mYwnwmKkfqBR1fzd0ZEt9FRrK5v0nF4/xtWQ5Rc0/l/tB6x72AlFuR4Dn/CepRhhxdIaON84E3WvVa7RGwqg40rS3BcsJau3KdQqXs80ZZ3PUNi29WNtb7kMsJf1t3che6lkPrxdHnUZTLlBSpVc9vFq4QiynycyCfgFQSwMEFAAAAAgAAACVXUjA+uERAQAA4QIAAA0AAABwbGFjZW1lbnQuY3N2jdJJTsMwGAXgPRJ3yIrVW3iOsywtHICwr0LiEKuZlAHUs7HgSFwBJyYSUkmKvLHlT89P+v318dkPTXo62gx9M3apwVjbAWmTGdRJZdyuPaM0+YChadGWSWqy47vNhmI5FMa+Fu567Gp3isjtTUwo8s70BaoKOzw3bXAXvCS9AYV0i1JNwCONutnCbIJ60z/gKbHlHCuIcpAThGrVTYlcb9N7xDbzTYWWCOnK0z+OOaG35R4H++Zs50Kp4HTWXEmoUOBs+lXu6oZRdIUfEBemzOfCWitIQcAiclljgb7xJn3EvjTJ4CijKpwLuEFwKf94f7HcWy34dSvAmNT/y5XeXuYyN9P0FOx+Y/+/JqT9IL4BUEsBAhQDFAAAAAgAAACVXe1DbY0kAQAAjQIAAAwAAAAAAAAAAAAAAKQBAAAAAHN1bW1hcnkuanNvblBLAQIUAxQAAAAIAAAAlV0zn7qGqAEAABMFAAAMAAAAAAAAAAAAAACkAU4BAABzZXF1ZW5jZS5jc3ZQSwECFAMUAAAACAAAAJVdSMD64REBAADhAgAADQAAAAAAAAAAAAAApAEgAwAAcGxhY2VtZW50LmNzdlBLBQYAAAAAAwADAK8AAABcBAAAAAA=","sha":"8a452f3f7f862076ea5bfc51a62a7448ab5de5762a0afb1db9c4ed91c0466077","parts":[[1,"A",5,5,1180,398],[1,"A",1188,5,1180,398],[1,"E",5,406,1130,76],[1,"E",1138,406,1130,76],[1,"B",5,485,710,398],[1,"B",718,485,710,398],[1,"C",1431,485,365,674],[1,"C",1799,485,365,674],[1,"D",5,886,540,290],[1,"D",718,886,540,290],[1,"F",2167,485,88,355],[1,"F",2167,843,88,355],[1,"F",2258,485,88,355],[1,"F",2258,843,88,355],[2,"F",5,5,355,88]]},{"h":104,"n":1,"cuts":27,"cost":72,"zip":"UEsDBBQAAAAIAAAAlV1/2hOWJAEAAI0CAAAMAAAAc3VtbWFyeS5qc29uhZBPS8MwGMbv+xSh5zHa0G7Tm1OPiqzuIOIhpC8mrE1KkhLK2Ofy7iezb9p1w1W8BJ7f++/Jc5gREilWQXRLokflTOtZS7hWVpcQzbFqneZ7LG+k4YLUZeu1Lsj3F0nWpKr6pkZJhz0nzRtjQPEW2S5/6GFtJIcXMM/gcwEQBlZ0EcfnHfZVbxqcSgIyUCmmnN1ZKEZYM+Msqmw4FRRdBaXAPzEHRrLyXtvfJ3D0TUJZdC44KCyvl4ubZb/JSyd047bDUVzaJ4BmUb53ipBDeDsu0VOUx0lYHtAYVpi54LrpDv6TYuj0snACG2maxmcsQH6K8J2E0gs+hpGO6BRIFsBxPm2aTpge4p6yvWV8T+4mbGZ/uIzTCZNXHnuL3fsxO85+AFBLAwQUAAAACAAAAJVdcBXA3qgBAAATBQAADAAAAHNlcXVlbmNlLmNzdo3USU7DQBAF0D0SN6mFe65eMl6AA0QmdoiVUY4R3I0FR+IKVPXgIUYJysbpevldPcQ/X9+n7rDcLJoKTl19hPd908Hrloe29So/dodjevpoqm6dntd187buoPxsTtCVmxo2dbuCtt6Vzb6qWziWbbdYHqr69ualECBgtwNDH6lVAUKKAlKC8ggKsPBwF6mcUC7HeYVA+kq/1S5TxZTGkXQYn2mrs9UxVhc2BvOMqQVnSToae4rUnFGq51AVW/AuWxtbUBh4qMw4NZG0S8mYVseTRutEoE44uI8WB8tFppMtU9Jn6pk6gQGHjFlwUeisaWDEr2WLcHRCKxHTOWhIV9bwLisLD4nLCef6KN06TdyoXscTdN4HzTnn2dJir/VEX8tOx4ho4ybQmmKw0fFYHDwmagcairK/G9Kzpb4ydXnz/pOLY3wtOZyi5J+H+0HrHvYCMdwOB8/pT1JMMOLkDA1vnHKy16LXqFUIo+JE095mHE5QSpOvk7ucrWaczahtWnq2urfcR7CU9Lc1E3upZzm8Xgx16nW+QFHlXuXwauEKsZQWZlaMfgFQSwMEFAAAAAgAAACVXUjA+uERAQAA4QIAAA0AAABwbGFjZW1lbnQuY3N2jdJJTsMwGAXgPRJ3yIrVW3iOsywtHICwr0LiEKuZlAHUs7HgSFwBJyYSUkmKvLHlT89P+v318dkPTXo62gx9M3apwVjbAWmTGdRJZdyuPaM0+YChadGWSWqy47vNhmI5FMa+Fu567Gp3isjtTUwo8s70BaoKOzw3bXAXvCS9AYV0i1JNwCONutnCbIJ60z/gKbHlHCuIcpAThGrVTYlcb9N7xDbzTYWWCOnK0z+OOaG35R4H++Zs50Kp4HTWXEmoUOBs+lXu6oZRdIUfEBemzOfCWitIQcAiclljgb7xJn3EvjTJ4CijKpwLuEFwKf94f7HcWy34dSvAmNT/y5XeXuYyN9P0FOx+Y/+/JqT9IL4BUEsBAhQDFAAAAAgAAACVXX/aE5YkAQAAjQIAAAwAAAAAAAAAAAAAAKQBAAAAAHN1bW1hcnkuanNvblBLAQIUAxQAAAAIAAAAlV1wFcDeqAEAABMFAAAMAAAAAAAAAAAAAACkAU4BAABzZXF1ZW5jZS5jc3ZQSwECFAMUAAAACAAAAJVdSMD64REBAADhAgAADQAAAAAAAAAAAAAApAEgAwAAcGxhY2VtZW50LmNzdlBLBQYAAAAAAwADAK8AAABcBAAAAAA=","sha":"a5c8e4cd5b507e2f109f60309210ec8ebf46d3bad6db022fb4690fbf3edb67ef","parts":[[1,"A",5,5,1180,398],[1,"A",1188,5,1180,398],[1,"E",5,406,1130,76],[1,"E",1138,406,1130,76],[1,"B",5,485,710,398],[1,"B",718,485,710,398],[1,"C",1431,485,365,674],[1,"C",1799,485,365,674],[1,"D",5,886,540,290],[1,"D",718,886,540,290],[1,"F",2167,485,88,355],[1,"F",2167,843,88,355],[1,"F",2258,485,88,355],[1,"F",2258,843,88,355],[2,"F",5,5,355,88]]}];
+const $=s=>document.getElementById(s);
+const put=(id,s)=>{$(id).textContent=s};
+let zh=document.documentElement.lang.startsWith('zh')||navigator.language.toLowerCase().startsWith('zh');
+const t=(a,b)=>zh?b:a;
+const data={
+ series:['Field note 01  /  Sheet layouts','排版手记 01  /  板材利用'],
+ title:['One millimetre, one extra sheet?','余料高了 1 毫米，要多买一张板？'],
+ intro:['Try 98, 99 and 101 mm. The estimate for 15 parts jumps from one new sheet to two, then drops back to one. Only the height of the offcut changes.','试试 98、99 和 101 毫米。同样的 15 个零件，只改余料高度，估算需要的新板就从一张变成两张，再回到一张。'],
+ fig:['Offcut  /  End detail','余料  /  边缘放大图'],part:['Cleat','垫条'],slot:['Full kerf · 3 mm','完整锯缝 · 3 mm'],trim:['Trim · 5 mm per edge','修边 · 每边 5 mm'],
+ label:['Offcut height','余料高度'],buy:['New sheets','新板'],price:['New stock','新板费用'],split:['Splits','切分次数'],
+ view:['Open Kerf Replay ↗','打开 Kerf Replay ↗'],
+ open:['Unzip the download. In Kerf Replay, choose Open files and select summary.json, sequence.csv and placement.csv together. Inspect S02.','解压下载的文件。在 Kerf Replay 中点「打开文件」，一起选择 summary.json、sequence.csv 和 placement.csv，查看 S02。'],
+ policy:['When does a cleat fit?','什么条件下能放入垫条？'],
+ rule:['After trimming, the offcut is 530 mm wide. The cleat needs 355 mm, leaving plenty of room for the width cut. In the height direction, this planner accepts exactly 88 mm with no cut, or at least 91 mm for the part plus a full 3 mm kerf. It never lets a kerf cross the trimmed edge.','修边后余料宽 530 毫米，放下 355 毫米宽的垫条后有足够的宽度切分。高度恰好 88 毫米就可以省去横切。只要需要横切，这款工具要求垫条和 3 毫米锯缝都完全落在修边后的可用区域内，高度至少要有 91 毫米。'],
+ limit:['This conservative rule belongs to the estimator. The drawings illustrate its arithmetic. They do not establish an optimal layout, physical feasibility or a safe machining procedure.','这条保守规则只用于估算。示意图解释计算方式，无法证明排版最优或判断真实设备能否安全加工。'],
+ data:['What stays fixed','固定参数'],
+ inputs:['The entryway console uses 18 mm birch plywood. New sheets measure 2,440 × 1,220 mm at an example price of $72 each. The 540 mm wide offcut is already on hand. Costs exclude labour, tax and other materials.','玄关柜用 18 毫米桦木胶合板。每张新板 2,440 × 1,220 毫米，示例单价 72 美元。现有余料宽 540 毫米。费用不含人工、税款和其他材料。'],
+ checks:['All nine layouts came from Board & Grain 1.0. Kerf Replay checked the positions of 135 parts across 242 splits. You can save any case and inspect it offline.','9 份排版都由 Board & Grain 1.0 生成。Kerf Replay 已核对 242 次切分和 135 个零件的位置。每一份样例都可以下载，离线复查。'],
+ credit:['Free worked examples · All data stays in this page.','免费算例 · 所有计算在本页内完成。']
+};
+const rect=(x,y,w,h,fill,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
+const line=(x,y,u,v,col='#aac6bf',ex='')=>`<path d="M${x} ${y}L${u} ${v}" fill="none" stroke="${col}" stroke-width="1.5" ${ex}/>`;
+const txt=(x,y,s,cls='',anchor='middle')=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${s}</text>`;
+function draft(r){
+ const {h,n}=r,q=h-98,usable=h-10,dx=200,unit=33,end=dx+unit*q;
+ const cap=t(`Usable height ${usable} mm. Cleat 88 mm. ${q} mm spare after trim.`,`可用高度 ${usable} 毫米。垫条高 88 毫米。修边后剩余 ${q} 毫米。`);
+ const grid=`<defs><pattern width="17" height="17" id="grid" patternUnits="userSpaceOnUse"><path d="M0 17V0H17" stroke="#78aaa0" opacity=".22" fill="none"/></pattern><pattern width="7" height="7" id="hatch" patternUnits="userSpaceOnUse"><path d="M-2 2L2-2 M0 7L7 0 M5 9L9 5" stroke="#a3beb8" stroke-width="1.4"/></pattern><pattern id="blade" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M-3 3L3-3 M0 10L10 0 M7 13L13 7" stroke="#ffad67" stroke-width="3"/></pattern></defs>`;
+ let s=`<title id="drawing">${cap}</title>`+grid+rect(0,0,590,311,'url(#grid)');
+ const top=29,left=25,w=540;
+ const H=h-10;
+ s+=rect(left,top,w,h,'url(#hatch)','stroke="#d2e4d7" stroke-width="1.5"');
+ s+=rect(left+5,top+5,530,H,'#376663');
+ s+=rect(left+5,top+5,355,88,'#bcdfbf','fill-opacity=".96"');
+ if(q>0)s+=rect(left+5,top+93,355,Math.min(q,3),'#ffad67');
+ if(q<0)s+=rect(left+5,top+93+q,355,-q,'#ed8651');
+ s+=line(left+5,top+h-5,left+535,top+h-5,'#f2fbeb','stroke-dasharray="7 4"');
+ s+=txt(207,85,'355 × 88 mm','strong ink');
+ s+=txt(473,83,t('Usable ','可用 ')+usable+' mm','');
+ s+=line(25,158,565,158,'#84a7a1','stroke-dasharray="3 5"');
+ s+=txt(24,189,t('Usable height minus 88 mm','可用高度减去 88 mm'),'','start');
+ s+=txt(564,189,(q>0?'+':'')+q+' mm','strong amber','end');
+ s+=rect(28,211,dx-28,49,'#bcdfbf');
+ if(q>=0)s+=rect(dx,211,q*unit,49,'#47837a');
+ s+=rect(end,211,5*unit,49,'url(#hatch)','stroke="#9dbcb7"');
+ if(q<0)s+=rect(end,211,-unit*q,49,'#d97547','opacity=".75"');
+ if(q>0)s+=rect(dx,211,3*unit,49,q>=3?'#ffad67':'url(#blade)','stroke="#ffad67" stroke-width="2"');
+ if(q>0&&q<3)s+=rect(dx,211,q*unit,49,'#ffad67','opacity=".97"');
+ s+=line(end,202,end,269,'#fbfcf4');
+ s+=line(dx,204,dx,269,'#f7f5ea','stroke-dasharray="3 3"');
+ s+=txt(75,243,t('Cleat','垫条'),'ink');
+ for(let i=-4;i<=9;i++){
+   let x=dx+i*unit;
+   s+=line(x,265,x,271);
+   if([-4,-2,0,3,6,9].includes(i))s+=txt(x,298,(i>0?'+':'')+i,i===3?'amber':'');
+ }
+ s+=txt(562,298,'mm','','end');
+ $('draft').innerHTML=s;
+}
+function map(r,number) {
+ const rem=number===2&&r.n===1, w=rem?540:2440,h=rem?r.h:1220;
+ const dest=$('map'+number),parts=r.parts.filter(([id])=>id===number);
+ const badge=t(rem?'Offcut':'New sheet',rem?'余料':'新板');
+ const label=t(`${badge} · ${parts.length} ${parts.length===1?'part':'parts'}`,`${badge} · ${parts.length} 件`);
+ put('s'+number,label);
+ dest.setAttribute('aria-label',`S0${number} · ${label} · ${w} × ${h} mm`);
+ let code=rect(3,3,w-6,h-6,'#d5dfd5','stroke="#688b7d" stroke-width="6"');
+ for (const [,row,x,y,a,b] of parts) {
+   code+=rect(x,y,a,b,row==='F'?'#ffab60':row==='D'?'#a5cbb1':'#32615e','stroke="#f8f8f1" stroke-width="4"');
+   if(row==='D')code+=`<text x="${x+a/2}" y="${y+b/2+52}" font-size="150" fill="#183e43" text-anchor="middle" font-family="monospace">D</text>`;
+ }
+ if(rem)code+=`<text x="1220" y="698" text-anchor="middle" font-family="monospace" font-size="150" fill="#41665c">540 × ${r.h} mm</text>`;
+ dest.innerHTML=code;
+}
+function current(){return observations[Number($('height').value)-96]}
+function draw() {
+ const r=current(),{h,cost,cuts,n}=r,q=h-98;
+ put('stock',`540 × ${h} mm`);
+ put('now',`${h} mm`);
+ $('height').setAttribute('aria-valuetext',t(h+' millimetres',h+' 毫米'));
+ $('minus').disabled=h===96;
+ $('plus').disabled=h===104;
+ for(const el of $('quick').children)el.setAttribute('aria-pressed',String(+el.dataset.h===h));
+ const [a,b]=q<0?[t('The cleat is too tall','高度不够'),t(`Trimming 5 mm on each side leaves ${h-10} mm. The cleat needs 88 mm, so the layout skips this offcut.`,`上下各修边 5 毫米后，还剩 ${h-10} 毫米，比垫条所需的 88 毫米少 ${-q} 毫米。排版跳过这块余料。`)]:
+ q===0?[t('Exact fit at 88 mm','刚好放下 88 毫米'),t('The two trimmed edges set the height. The planner needs only one split across the width to separate the cleat.','修边后的高度刚好等于垫条高度，只需要沿宽度方向分出 355 毫米，省去一次切分。')]:
+ q<3?[t('Too little room for a full kerf','余量放不下完整锯缝'),t(`The extra ${q} mm calls for a height cut. A full 3 mm kerf would run ${3-q} mm into the trim, so this layout uses a second sheet.`,`多出的 ${q} 毫米需要切掉。完整锯缝宽 3 毫米，会超出可用区域 ${3-q} 毫米。按这条规则，排版要用第二张新板。`)]:
+ [t('The whole kerf fits','锯缝能完整放下'),t(`Of the extra ${q} mm, the blade allowance takes 3 mm and leaves ${q-3} mm. The offcut now supplies one cleat.`,`多出的 ${q} 毫米可以容纳 3 毫米锯缝，切分后余下 ${q-3} 毫米。这块余料能提供一根垫条。`)];
+ put('verdict',a);put('reason',b);put('cost','$'+cost);put('cuts',cuts);put('sheets',n);
+ put('record',t('Recorded layout','排版记录')+'  /  '+h+' mm');
+ put('changes',n===1?t('One cleat moves to the offcut','一根垫条移到余料上'):t('Two shelves move to sheet two','两块层板移到第二张新板'));
+ put('explain',n===1?t('The two shelves marked D fit on S01 alongside four orange cleats. S02 is the existing offcut with the remaining cleat. Both drawings use the same scale.','S01 放得下两块标有 D 的层板和四根橙色垫条。S02 是现有余料，放着另一根垫条。两图比例一致。'):t('All five orange cleats fit on S01. The planner moves both shelves marked D to S02, a second new sheet. Compare the layout at 98 mm.','五根橙色垫条都放在 S01。排版把两块标有 D 的层板移到第二张新板 S02 上。试试切换到 98 毫米对照查看。'));
+ put('get',t('Download ','下载 ')+h+' mm · ZIP');
+ draft(r);map(r,1);map(r,2);
+}
+function render() {
+ document.documentElement.lang=t('en','zh-Hans');
+ for (const [id,words] of Object.entries(data))put(id,t(...words));
+ document.title=$('title').textContent+' · Kerf Replay';
+ put('lang',t('中文','English'));
+ $('lang').lang=t('zh-Hans','en');
+ $('minus').ariaLabel=t('Decrease height by 1 mm','高度减少 1 毫米');
+ $('plus').ariaLabel=t('Increase height by 1 mm','高度增加 1 毫米');
+ $('quick').replaceChildren();
+ for (const h of [98,99,100,101]){
+  const el=document.createElement('button');el.type='button';el.dataset.h=h;
+  el.innerHTML=`<b>${h} mm</b><small>$${observations[h-96].cost}</small>`;
+  el.addEventListener('click',()=>choose(h));$('quick').append(el);
+ }
+ draw();
+}
+function choose(h){$('height').value=String(h);draw()}
+$('lang').onclick=()=>{zh=!zh;render()};
+$('height').oninput=draw;
+$('minus').onclick=()=>choose(current().h-1);
+$('plus').onclick=()=>choose(current().h+1);
+$('download').onclick=()=>{
+ const r=current(),blob=new Blob([Uint8Array.from(atob(r.zip),c=>c.charCodeAt(0))],{type:'application/zip'});
+ const a=document.createElement('a');
+ a.download='Kerf-'+r.h+'mm.zip';a.href=URL.createObjectURL(blob);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+};
+if(location.protocol==='file:')for(const link of document.querySelectorAll('.replay'))link.href='Kerf-Replay.html';
+render();
+
+</script>
+</body>
+</html>

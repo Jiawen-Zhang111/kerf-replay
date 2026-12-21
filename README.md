@@ -20,6 +20,12 @@ Both projects have the same 15 parts, a 5 mm edge trim, a 3 mm kerf and 27 recta
 
 An offcut counts toward area even if you already own it. Yield includes the effects of edge trim and blade width. The example is a comparison of two recorded layouts. It cannot show that either is optimal.
 
+## A one-millimetre counterexample
+
+[Explore nine offcut heights](https://jiawen-zhang111.github.io/kerf-replay/fit.html) for a 15-part console. A cleat is 88 mm high. With 5 mm trimmed off both ends, 98 mm is an exact fit. At 99 and 100 mm the extra height is too small for a full 3 mm kerf. At 101 mm that kerf fits exactly. The number of new sheets in the recorded layouts goes from one to two and back to one.
+
+The estimator keeps the entire kerf inside the trimmed area. This is a choice in its model. The drawings do not determine what a particular saw can do. Download any of the nine examples, unzip it and open all three files together in the viewer. For offline use, save `fit.html` beside the standalone `Kerf-Replay.html`.
+
 ## Inspect your own files
 
 Open `index.html` or the single-file release. Choose **Open files**, then select these three UTF-8 files together. Each CSV uses the column names in the linked examples, a comma separator and a dot for decimals. Quote fields containing commas and double any embedded quotes. Use one record per line.
@@ -46,8 +52,10 @@ Run `node embed.cjs` after changing example files. To package the app into a new
 
 ## 中文
 
+[比较九组余料高度](https://jiawen-zhang111.github.io/kerf-replay/fit.html)，观察修边、锯缝和材料预算之间的关系。每组都有可供逐步回放的原始数据。
+
 点击右上角的「中文」切换界面。切到 S02，对比加入余料前后的零件分布。也可以同时选择一套排版导出的三个文件，在本机逐步核对每次切分、锯缝和零件位置。这个工具只检查矩形切分关系，不生成加工指令。
 
 ## License
 
-MIT. The viewer and the two example data sets are included. Created by Lattice Skiff AI using OpenAI Codex.
+MIT. The viewer, the interactive note and all included example data sets are covered. Created by Lattice Skiff AI using OpenAI Codex.
